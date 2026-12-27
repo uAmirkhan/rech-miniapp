@@ -1,77 +1,293 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ru" data-theme="light"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Речь</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{--bg:var(--tg-theme-bg-color,#fff);--fg:var(--tg-theme-text-color,#1c1c1e);--hint:var(--tg-theme-hint-color,#8a8a8e);--card:var(--tg-theme-secondary-bg-color,#f2f2f7);--acc:var(--tg-theme-button-color,#3b6cf6);--accf:var(--tg-theme-button-text-color,#fff)}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,sans-serif;padding:16px 16px 84px}
-h1{font-size:22px;margin:4px 0 12px}h2{font-size:16px;margin:18px 0 8px}
-.card{background:var(--card);border-radius:14px;padding:12px 14px;margin:8px 0}
-.row{display:flex;justify-content:space-between;gap:8px;align-items:center}
-.hint{color:var(--hint);font-size:13px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stats .card{text-align:center;margin:0}.stats b{font-size:20px;display:block}
-button{border:0;border-radius:10px;padding:9px 14px;background:var(--acc);color:var(--accf);font:inherit;cursor:pointer}
-.wide{width:100%;padding:13px;font-weight:600;margin-top:10px}
-.chip{background:var(--card);color:var(--fg);padding:6px 10px;margin:0 4px 6px 0;font-size:13px}.chip.on{background:var(--acc);color:var(--accf)}
-details summary{cursor:pointer;font-weight:600}details p{margin:8px 0}
-nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--bg);border-top:1px solid var(--card)}
-nav button{flex:1;background:none;color:var(--hint);border-radius:0;padding:10px 2px;font-size:12px}nav button.on{color:var(--acc);font-weight:600}
-svg{width:100%;height:120px}
+:root{--bg:var(--tg-theme-bg-color,#fff);--fg:var(--tg-theme-text-color,#14181c);--card:var(--tg-theme-secondary-bg-color,#f1f3f4);
+--acc:#0d6b66;--accf:#fff;--good:#1d7346;--bad:#a8432c;
+--mute:color-mix(in srgb,var(--fg) 68%,var(--bg));--line:color-mix(in srgb,var(--fg) 12%,transparent);
+--soft:color-mix(in srgb,var(--acc) 12%,var(--bg));color-scheme:light;
+--top:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px));
+--bot:max(var(--tg-safe-area-inset-bottom,0px),env(safe-area-inset-bottom,0px))}
+[data-theme=dark]{--bg:var(--tg-theme-bg-color,#12171c);--fg:var(--tg-theme-text-color,#f2f4f5);--card:var(--tg-theme-secondary-bg-color,#1e252c);
+--acc:#5fc9c0;--accf:#06201e;--good:#6fd39b;--bad:#f29a84;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--fg)}
+body{font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;min-height:var(--tg-viewport-stable-height,100vh)}
+main{max-width:560px;margin:0 auto;padding:calc(16px + var(--top)) 16px calc(96px + var(--bot));animation:in .2s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(4px)}}
+h1{font-size:28px;line-height:1.15;letter-spacing:-.02em;margin:0 0 16px}
+h2{font-size:18px;line-height:1.3;margin:24px 0 8px}
+h3{font-size:16px;line-height:1.35;margin:0}
+p{margin:0 0 8px}
+.mute{color:var(--mute);font-size:14px;line-height:1.4}
+.cap{color:var(--mute);font-size:12px;line-height:1.3;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.card{background:var(--card);border-radius:16px;padding:16px;margin:0 0 8px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.grow{flex:1;min-width:0}
+svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;text-align:left;min-height:44px;transition:transform .12s,opacity .12s}
+button:active{transform:scale(.98)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;padding:8px 16px;border-radius:14px;background:var(--acc);color:var(--accf);font-weight:600;text-align:center}
+.btn.alt{background:var(--soft);color:var(--acc)}
+.hero .btn.alt{background:none;color:var(--acc);min-height:44px;margin-top:4px}
+.btn+.btn{margin-top:8px}
+.hero{background:var(--soft);border-radius:20px;padding:16px 16px 8px;margin:0 0 8px}
+.hero .cap{color:var(--acc)}
+.hero h3{font-size:20px;line-height:1.3;margin:8px 0}
+.hero p{margin-bottom:16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 16px}
+.stat{background:var(--card);border-radius:16px;padding:12px}
+.stat b{display:flex;align-items:center;gap:4px;font-size:20px;line-height:1.2;font-variant-numeric:tabular-nums}
+.stat svg.i{color:var(--acc);width:18px;height:18px}
+.stat span{display:block;color:var(--mute);font-size:12px;margin-top:4px}
+.bar{height:4px;border-radius:2px;background:var(--line);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:2px}
+.plan{list-style:none;margin:0;padding:8px 16px}
+.plan li{display:flex;gap:12px;align-items:flex-start;padding:8px 0}
+.plan li+li{border-top:1px solid var(--line)}
+.num{width:28px;height:28px;border-radius:50%;background:var(--soft);color:var(--acc);display:grid;place-items:center;font-size:13px;font-weight:700;flex:none;margin-top:2px}
+.num svg.i{width:16px;height:16px}
+.min{white-space:nowrap;color:var(--mute);font-size:14px;padding-top:2px}
+.seg{display:flex;background:var(--card);border-radius:14px;padding:4px;margin:0 0 8px}
+.seg button{flex:1;text-align:center;border-radius:10px;font-weight:600;font-size:15px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--fg);box-shadow:0 1px 3px #0002}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 8px;padding:4px 16px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:0 16px;border-radius:22px;border:1px solid var(--line);font-size:14px;font-weight:500;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--accf)}
+.item{display:block;width:100%}
+.item h3{margin:8px 0 4px}
+.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tag{display:inline-block;font-size:12px;font-weight:600;color:var(--acc);background:var(--soft);border-radius:8px;padding:2px 8px}
+.list{padding:0;overflow:hidden}
+.list button{display:flex;align-items:center;gap:12px;width:100%;padding:12px 16px;min-height:56px}
+.list button+button{border-top:1px solid var(--line)}
+.list b{display:block;font-weight:600;line-height:1.35}
+.list .mute{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list svg.i{color:var(--mute);width:16px;height:16px}
+.quote{border-left:3px solid var(--acc);padding:4px 0 4px 12px;margin:8px 0 0;font-style:italic}
+.search{position:relative;margin:0 0 8px}
+.search svg.i{position:absolute;left:14px;top:14px;color:var(--mute)}
+.search input{width:100%;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;padding:0 16px 0 44px;-webkit-appearance:none;appearance:none}
+.search input::placeholder{color:var(--mute)}
+.metric b.v{font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums}
+.delta{font-size:13px;font-weight:600;white-space:nowrap}
+.good{color:var(--good)}.bad{color:var(--bad)}
+svg.chart{display:block;width:100%;height:auto;margin:8px 0 4px;overflow:visible}
+.chart .b{stroke:var(--mute);stroke-dasharray:4 4}.chart .l{fill:none;stroke:var(--acc);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}.chart .f{fill:var(--acc);opacity:.08}.chart circle{fill:var(--acc)}
+.legend{display:flex;align-items:center;gap:8px;margin:0 0 12px}
+.legend i{width:20px;border-top:2px dashed var(--mute)}
+.empty{text-align:center;padding:32px 16px}
+.empty svg.i{width:40px;height:40px;color:var(--acc);margin-bottom:8px}
+.empty p{margin:8px 0 16px}
+.back{display:flex;align-items:center;gap:4px;color:var(--acc);font-weight:600;margin:-8px 0 8px -4px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;background:var(--bg);border-top:1px solid var(--line);padding:4px 4px calc(4px + var(--bot));z-index:2}
+nav button{flex:1;max-width:140px;white-space:nowrap;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;color:var(--mute);font-size:11px;font-weight:500;text-align:center}
+nav button[aria-current]{color:var(--acc);font-weight:700}
+nav svg.i{width:22px;height:22px}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(80px + var(--bot));max-width:528px;margin:auto;background:var(--fg);color:var(--bg);border-radius:14px;padding:12px 16px;font-size:14px;z-index:3}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <main id="m"></main>
-<nav id="n"></nav>
+<nav id="n" aria-label="Разделы"></nav>
+<div id="toast" role="status" hidden></div>
 <script>
 const CAT = {"s":[["S01","Заказчик просит скидку 20% без изменения объёма","CEO","торгующийся","Проект согласован, объём зафиксирован. Перед подписанием заказчик просит снизить цену.","Сделайте скидку 20%, иначе нам сложно согласовать бюджет.",["T20","T06","T21"]],["S02","Заказчик требует сдвинуть срок на две недели раньше","PM","жёсткий","Команда работает по согласованному плану. Заказчик внезапно требует ускориться.","Нам нужно на две недели раньше, иначе ищем другого подрядчика.",["T09","T13","T14"]],["S03","Заказчик добавляет новые требования и считает их частью договора","PM","манипулятор","В середине проекта заказчик просит три новые функции бесплатно.","Это же очевидно входило в проект. Вы просто не хотите работать.",["T19","T15","T25"]],["S04","Заказчик недоволен качеством и грозит расторгнуть договор","CEO","жёсткий","После релиза нашлись ошибки. Директор заказчика звонит в раздражении.","Качество ужасное. Мы думаем расторгнуть договор.",["T10","T08","T15"]],["S05","Кандидат просит зарплату выше вилки","CEO","торгующийся","Сильный кандидат на позицию разработчика просит на 30% выше вилки.","Меньше чем за 300 тысяч я не выйду.",["T05","T20","T02"]],["S06","Ценный сотрудник просит повышения и намекает на уход","CEO","уклончивый","Ключевой разработчик вскользь говорит, что ему делают предложения.","Да всё нормально. Просто мне тут предлагали больше.",["T05","T08","T06"]],["S07","Подрядчик срывает сроки и просит доплату","PM","манипулятор","Подрядчик опоздал на неделю и просит увеличить оплату.","Мы сделали гораздо больше, чем договаривались. Нужна доплата.",["T19","T18","T17"]],["S08","Партнёр молчит после вашего предложения","CEO","молчун","Вы предложили партнёрство. Собеседник почти не реагирует.","Хм. Посмотрим.",["T12","T07","T05"]],["S09","Заказчик давит дедлайном: «решайте до вечера»","PM","жёсткий","Закупщик требует принять новые условия сегодня же.","Решайте до вечера, завтра будет поздно.",["T13","T04","T09"]],["S10","Спор с разработкой об оценке трудоёмкости","PM","уклончивый","Тимлид оценивает задачу вдвое дольше, чем обещано заказчику.","Ну, тут сложно сказать. Наверное, месяц.",["T06","T09","T15"]],["S11","Заказчик обесценивает работу команды","CEO","манипулятор","Заказчик сравнивает вашу команду с дешёвыми исполнителями.","Другие сделали бы это в два раза дешевле.",["T25","T19","T24"]],["S12","Пересмотр бюджета после роста цен","CEO","торгующийся","Стоимость инфраструктуры выросла, вы просите увеличить бюджет.","Бюджет утверждён, ни рубля больше.",["T19","T21","T20"]],["S13","Заказчик не платит по этапу и затягивает приёмку","CEO","молчун","Этап сдан две недели назад, акт не подписан.","Да, разбираемся.",["T07","T09","T19"]],["S14","Фиксированная цена на неопределённый объём","CEO","жёсткий","Новый проект без чёткого ТЗ. Заказчик хочет фиксированную цену.","Нам нужна одна фиксированная цена на всё.",["T02","T16","T21"]],["S15","Заказчик первым называет цену сильно ниже вашей","CEO","торгующийся","Ваша оценка — 1 млн. Заказчик сразу называет 400 тысяч.","Мы рассчитываем на 400 тысяч.",["T23","T22","T19"]],["S16","«Все ваши конкуренты уже согласились»","PM","манипулятор","Закупщик требует постоплату 90 дней.","Все ваши конкуренты уже согласились на такие условия.",["T24","T19","T25"]],["S17","«Предложение действует только до завтра»","CEO","жёсткий","Заказчик торопит подписать невыгодный договор.","Предложение действует только до завтра.",["T24","T13","T09"]],["S18","Решение после конфликта без потери лица","CEO","жёсткий","После ссоры на встрече директор заказчика держит оборону.","Я свою позицию менять не буду.",["T16","T14","T17"]]],"t":[["T01","Подготовка: цель, интересы, BATNA","До разговора запиши свою цель, что на самом деле нужно тебе и другой стороне, и что будешь делать без сделки.","Прежде чем обсуждать цену, давайте уточним, какой результат для вас главный.","Гарвардский метод, PON"],["T02","BATNA, точка выхода, ZOPA","BATNA — лучший вариант без сделки. Точка выхода — граница, ниже которой лучше отказаться. ZOPA — зона, где договор возможен для обоих.","На таких условиях нам выгоднее взять другой проект. Давайте поищем вариант в рабочей зоне.","Малхотра/Базерман, PON"],["T03","Дорожная карта переговоров","Заранее продумай цель, интересы сторон, возможные возражения, уступки и следующий шаг.","Предлагаю пройти по порядку: сначала задача, потом сроки, потом бюджет.","Рызов"],["T04","Повестка встречи","Согласуй в начале, что обсуждаем и чем встреча должна закончиться.","Давайте договоримся о повестке: к концу встречи хочу понять, какой вариант вам подходит.","Кэмп"],["T05","Открытые вопросы","Кто спрашивает, тот управляет разговором. Открытый вопрос начинается с «что», «как», «почему», «какой».","Что для вас самое важное в этом проекте?","Гарвардский метод, Рызов"],["T06","Вопрос «почему» за позицией","За требованием стоит интерес. Тупик часто означает, что ты не знаешь, зачем оппоненту это нужно.","Почему для вас важен именно этот срок?","Малхотра/Базерман"],["T07","Зеркало","Повтори последние 1–3 ключевых слова собеседника вопросительной интонацией и замолчи. Он сам раскроет детали.","На две недели раньше?","Восс"],["T08","Маркировка эмоции","Назови эмоцию собеседника без оценки. Это снижает напряжение.","Похоже, вас беспокоит, что команда не успеет.","Восс"],["T09","Калиброванные вопросы","Вопросы «как» и «что» заставляют оппонента самому искать решение.","Как нам это сделать, не потеряв в качестве?","Восс"],["T10","Аудит обвинений","Заранее произнеси то плохое, что о тебе может думать собеседник. Это обезоруживает.","Возможно, вы считаете, что мы затянули проект и не держим слово.","Восс"],["T11","Вопросы с удобным «нет»","Людям спокойнее сказать «нет». Сформулируй вопрос так, чтобы «нет» вело к нужному шагу.","Вы будете против, если мы разобьём проект на этапы?","Восс"],["T12","Пауза и молчание после предложения","Назови условие и замолчи. Не оправдывайся и не снижай цену сам.","Наше предложение — 500 тысяч за этот объём. (пауза)","Рызов, Восс"],["T13","Пауза при давлении («на балкон»)","Когда давят, не отвечай сразу. Сделай паузу, выдохни и посмотри на ситуацию со стороны.","Дайте мне минуту подумать.","Юри, Рызов"],["T14","Признать без согласия","Покажи, что услышал позицию, но не принимай её.","Я понимаю, почему вам нужен этот срок. При этом весь объём к этой дате мы не сделаем.","Юри"],["T15","Переформулировать атаку в задачу","Переведи упрёк в совместный вопрос о решении.","Давайте посмотрим, как нам вместе закрыть эту проблему.","Юри"],["T16","Золотой мост","Предложи выход, который оппонент сможет принять, сохранив лицо и получив свою выгоду.","Вы сможете показать руководству первый результат уже через месяц.","Юри, Рызов"],["T17","Частичное согласие","Сначала согласись с верной частью, потом добавь своё.","Согласен, сроки важны. И именно поэтому предлагаю начать с главного модуля.","Рызов"],["T18","Право на «нет» и отказ без порчи отношений","Откажи ясно и спокойно и предложи альтернативу.","Нет, в этот срок мы не возьмёмся. Могу предложить начать с первого этапа.","Кэмп, Рызов"],["T19","Объективные критерии и стандарты","Опирайся на внешний критерий: договор, рынок, оценку трудоёмкости.","Давайте сверимся с объёмом, который зафиксирован в договоре.","Гарвардский метод, Даймонд"],["T20","Обмен уступками","Никакой бесплатной уступки. Каждое снижение — только в обмен на встречный шаг.","Если вы оплатите аванс 50%, мы сможем снизить цену на 5%.","практика переговорщиков"],["T21","Пакет вопросов вместо торга по цене","Обсуждай сразу несколько параметров: цену, сроки, объём, оплату. Так появляется обмен.","Давайте посмотрим пакетом: объём, сроки и график оплаты.","Малхотра/Базерман"],["T22","Первое предложение с обоснованием","Первое число задаёт якорь. Называй своё предложение с обоснованием.","Предлагаю 800 тысяч: это оценка команды на весь объём по нашим прошлым проектам.","Гэлински/Мусвайлер"],["T23","Защита от чужого якоря","Не торгуйся от заниженного числа оппонента. Верни разговор к своей оценке.","Я не буду отталкиваться от этой суммы. Наша оценка по объёму — 900 тысяч.","Гэлински/Мусвайлер"],["T24","Распознать приёмы влияния","Замечай взаимность, дефицит, авторитет, социальное доказательство, симпатию и последовательность.","Понимаю, что другие согласились. Давайте сравним условия по одинаковым критериям.","Чалдини"],["T25","Распознать давление и манипуляцию","Заметь давление, назови его нейтрально и вернись к сути.","Я слышу, что вы торопите с решением. Давайте вернёмся к условиям.","Рызов, Козлов"],["T26","Спокойный тон и голос","Говори медленнее, ниже и с паузами. Спокойный голос передаёт контроль.","Давайте спокойно разберёмся.","Восс"],["T27","Проверка хода по цели","Перед каждым ходом спроси себя: приближает ли он к моей цели?","Моя цель — сохранить качество и срок. Этот вариант к ней не ведёт.","Даймонд, Кэмп"],["T28","Разбор после переговоров","После разговора запиши, что сработало, где уступил и что сделаешь иначе.","Что я сделаю иначе в следующем разговоре?","практика"]],"e":[["BR-02","Счёт на выдохе","дыхание","Диафрагмальное дыхание, опора звука","практика тренеров","Спокойный вдох животом. На выдохе ровным голосом считать вслух, пока хватает воздуха. Записать и отметить, до какого числа дошёл."],["BR-03","Тянуть «с-с-с» и «з-з-з»","дыхание","Фонационное дыхание","практика логопедов и фониатров","Вдох животом. Тянуть «с» ровно, засечь секунды. Повторить с «з». Сравнить длительность."],["BR-07","Добор воздуха на знаках препинания","дыхание","Фонационное дыхание, логика речи","практика педагогов сценической речи","Взять текст с разметкой «/» для добора. Читать, добирая воздух только в отмеченных местах. Записать и проверить, не рвётся ли фраза."],["BR-08","Речь в движении","дыхание","Сценическая речь","практика тренеров","Ходить по комнате. Говорить 1 минуту на тему дня, не сбивая дыхание. Записать."],["AR-03","«П-Б, Т-Д, К-Г» со слогами","дикция","Сценическая речь, тренировка согласных","практика тренеров","Произнести па-ба, та-да, ка-га активно. Сначала медленно, потом быстрее. Записать."],["AR-04","Скороговорка на время","дикция","Скороговорки","практика тренеров","Прочитать скороговорку медленно и чётко 2 раза. Произнести 3 раза подряд на время. Система сверяет распознанный текст с эталоном."],["AR-05","Скороговорка с пробкой","дикция","Сценическая речь (классический приём педагогов)","практика тренеров; доказательств не найдено","Зажать между зубами чистую пробку. Произнести скороговорку, стараясь быть понятным. Убрать пробку и повторить, сравнить чёткость."],["AR-06","Гласные утрированно","дикция","Сценическая речь","практика тренеров","Произнести А-О-У-Ы-И-Э с преувеличенной артикуляцией. Потом те же гласные в слогах: мак, мок, мук, мык, мик, мэк."],["AR-07","Чтение текста шёпотом","дикция","Сценическая речь","практика тренеров","Прочитать абзац шёпотом так, чтобы каждое слово было понятно. Потом прочитать вслух и сравнить."],["AR-08","Окончания слов","дикция","Орфоэпия и дикция","практика тренеров","Прочитать текст, где выделены окончания. Договорить каждое окончание. Сверка с эталоном покажет проглоченные окончания."],["AR-09","Скороговорка с эмоцией","дикция","Скороговорки","практика тренеров","Произнести скороговорку радостно, сердито, удивлённо, шёпотом. Сохранить чёткость в каждой эмоции."],["VO-03","Мычание «м-м-м»","голос","Резонаторы, Линклейтер","практика педагогов голоса","Губы сомкнуты мягко. Мычать на удобной высоте, почувствовать вибрацию на губах и в лице. Записать 20-30 с."],["VO-04","Гудение в трубочку (SOVT)","голос","Упражнения с полузакрытым голосовым трактом","есть исследования, в основном немедленный эффект","Взять трубочку для напитков. Гудеть через неё на удобной высоте 3-5 раз по 10-20 с. Сказать фразу без трубочки и сравнить ощущение."],["VO-05","Звонкие слоги «ми-мэ-ма-мо-му-мы»","голос","Резонаторы","практика педагогов голоса","Произнести слоги звонко, будто звук идёт вперёд. Повторить на разной высоте."],["VO-06","Диапазон: глиссандо","голос","Постановка голоса","практика педагогов голоса","На «у» или «м» плавно подняться от низкой ноты к высокой и обратно, без напряжения. Записать."],["VO-07","Громкость: от тихого к громкому","голос","Постановка голоса","практика педагогов голоса","Сказать фразу тихо, средне, громко, но без крика. Сохранить чёткость на каждом уровне."],["VO-08","Максимальное время фонации","голос","Фонационное дыхание","используется в фониатрии как показатель","Вдох. Тянуть «а» на удобной высоте как можно дольше и ровно. Записать."],["VO-09","Интонационные рисунки одной фразы","голос","Интонация","практика тренеров","Взять фразу «Вы уже согласовали сроки?» Сказать её как вопрос, как упрёк, как удивление, как спокойное уточнение. Записать и прослушать."],["VO-10","Спокойный низкий голос для трудного разговора","голос","Крис Восс, тон голоса","практика переговорщиков","Сказать отказ или трудную фразу медленно, низко, спокойно. Сравнить с обычной подачей."],["VO-11","Пауза вместо «э-э»","голос","Работа со словами-паразитами","практика тренеров","Говорить 1 минуту на простую тему. Когда хочется сказать «э-э» или «ну», молчать. Записать."],["OR-01","Импровизация на случайную тему","ораторское","Экспромт, тренинги ораторского мастерства","практика тренеров","Получить случайную тему. 15 с на подготовку. Говорить 60 с: мысль, пример, вывод."],["OR-02","Структура PREP","ораторское","Риторика: позиция, причина, пример, позиция","практика тренеров","Сказать позицию. Объяснить, почему. Привести пример. Повторить позицию."],["OR-03","История за 90 секунд","ораторское","Сторителлинг, Talk Like TED","практика тренеров","Выбрать рабочий случай. Рассказать: ситуация, проблема, поворот, вывод."],["OR-05","Чтение с разметкой пауз и ударений","ораторское","Логика речи, сценическая речь","практика педагогов сценической речи","В тексте отмечены паузы «/», «//» и ударные слова. Прочитать, соблюдая разметку. Записать."],["OR-06","Ответ на неудобный вопрос","ораторское","Работа с вопросами","практика тренеров","Получить неудобный вопрос, например «Почему проект снова сдвинулся?» 5 с на подготовку. Ответить за 45-60 с: признать факт, объяснить, назвать следующий шаг."],["OR-09","Правило трёх","ораторское","Риторика","практика тренеров","Выбрать тему. Сказать три пункта, каждый с коротким примером."],["OR-10","Начало и конец выступления","ораторское","Риторика","практика тренеров","Придумать три варианта начала одной речи: вопрос, факт, история. Записать лучший. Придумать концовку с призывом."],["OR-11","Пересказ своими словами","ораторское","Риторика","практика тренеров","Прочитать короткий текст. Пересказать за 1 минуту, сохранив главную мысль."],["OR-12","Питч проекта за 60 секунд","ораторское","Питч","практика тренеров","Проблема, решение, польза, просьба. Уложиться в 60 с."],["OR-15","Объяснить сложное простыми словами","ораторское","Ясность речи","практика тренеров","Объяснить рабочий термин человеку не из IT за 60 с. Без жаргона."],["OR-17","Начало с любопытства","ораторское","Андерсон, Кони","практика","Придумать вопрос или неожиданный факт для начала. Записать первые 30 секунд выступления."],["OR-18","Объяснить через метафору","ораторское","Андерсон, Кони","практика","Взять рабочий термин. Объяснить его через сравнение с понятной вещью."],["OR-20","Смена тона и смысловые паузы","ораторское","Кони","классика риторики","Прочитать текст, меняя тон по смыслу. В отмеченных местах сделать паузу и понизить тон."],["OR-21","Выход из потерянной мысли","ораторское","Шипунов","практика тренеров","Говорить 1 минуту на случайную тему. Если мысль потеряна, сделать паузу молча, повторить последнюю мысль или задать вопрос слушателям. Не заполнять паузу звуками."],["OR-22","Выступление по ключевым словам","ораторское","Шипунов, Кони","практика","Подготовить 5-7 ключевых слов. Выступить 2 минуты, опираясь только на них."]]};
-const tg = window.Telegram && Telegram.WebApp;
-if (tg) { tg.ready(); tg.expand(); }
-let D = null, tab = 0, metric = 1, filt = "все";
-const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const act = a => tg.sendData(JSON.stringify({a}));
+const tg = window.Telegram && Telegram.WebApp, inTg = !!(tg && tg.platform && tg.platform !== "unknown");
+const $ = id => document.getElementById(id);
+let D = null, tab = 0, stack = [], negTab = 0, filt = "Все", cat = "Все", q = "";
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const T = Object.fromEntries(CAT.t.map(t => [t[0], t]));
-const tech = t => "<details class=card><summary>" + esc(t[1]) + "</summary><p>" + esc(t[2]) + "</p><p>💬 «" + esc(t[3]) + "»</p><p class=hint>" + esc(t[4]) + "</p><button onclick=\"act('t:" + t[0] + "')\">Потренировать в чате</button></details>";
+const S = Object.fromEntries(CAT.s.map(s => [s[0], s]));
+const E = Object.fromEntries(CAT.e.map(e => [e[0], e]));
+const P = {today:"M4 7h16v13H4zM4 11h16M8 3v4M16 3v4",neg:"M4 5h11v8H9l-4 3v-3H4zM15 9h5v8h-1v3l-4-3h-4v-4",prog:"M4 20V10M10 20V4M16 20v-7M22 20H2",kb:"M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h7",
+ fire:"M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 3-6 1 2 2 2 2 2 1-2 1-4 1-7z",star:"M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z",
+ flag:"M5 21V4h12l-2 4 2 4H5",play:"M7 4l13 8-13 8z",bolt:"M13 2L4 14h7l-1 8 9-12h-7z",check:"M5 12l5 5 9-10",next:"M9 6l6 6-6 6",prev:"M15 6l-6 6 6 6",
+ search:"M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4",dice:"M5 5h14v14H5zM9 9h.01M15 15h.01M15 9h.01M9 15h.01",mic:"M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"};
+const ic = n => '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="' + P[n] + '"/></svg>';
+const btn = (a, t, i, alt) => '<button class="btn' + (alt ? " alt" : "") + '" data-a="' + a + '">' + (i ? ic(i) : "") + t + "</button>";
+const chips = (k, arr, cur) => '<div class="chips">' + arr.map(c => '<button class="chip" data-k="' + k + '" data-v="' + c + '" aria-pressed="' + (c === cur) + '">' + c + "</button>").join("") + "</div>";
+const cap1 = s => s[0].toUpperCase() + s.slice(1);
+const plural = (n, a, b, c) => n % 10 === 1 && n % 100 !== 11 ? a : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? b : c;
+const MON = ["янв","фев","мар","апр","мая","июн","июл","авг","сен","окт","ноя","дек"];
+const day = s => { const [m, d] = String(s).slice(0, 5).split("-"); return +d + " " + (MON[m - 1] || "") + (s.length > 5 ? "," + s.slice(5) : ""); };
+const num = v => String(Math.round(v * 10) / 10).replace(".", ",");
+const hasBase = () => !!(D && D.b && D.b.some(Boolean));
+const buzz = k => inTg && (k ? tg.HapticFeedback.impactOccurred(k) : tg.HapticFeedback.selectionChanged());
+function toast(t) { const el = $("toast"); el.textContent = t; el.hidden = false; clearTimeout(el._t); el._t = setTimeout(() => el.hidden = true, 3500); }
+function act(a) {
+  if (!inTg) return toast("Это действие работает внутри Telegram, в чате с ботом «Речь».");
+  buzz("medium");
+  // sendData работает только при запуске с кнопки клавиатуры; из меню передаём действие через /start
+  if (tg.initData) return tg.openTelegramLink("https://t.me/rech_trainer_bot?start=" + a.replace(/:/g, "_"));
+  tg.sendData(JSON.stringify({a}));
+}
+const techAct = id => { const s = CAT.s.find(s => s[6].includes(id)); return s ? "tr:" + id + ":" + s[0] : "t:" + id; };
+const empty = (i, h, t, b = "") => '<div class="card empty">' + ic(i) + "<h3>" + h + '</h3><p class="mute">' + t + "</p>" + b + "</div>";
+
+function stats() {
+  return '<div class="stats"><div class="stat"><b>' + ic("fire") + D.st + "</b><span>" + plural(D.st, "день", "дня", "дней") + ' подряд</span></div>' +
+    '<div class="stat"><b>' + ic("star") + D.xp + '</b><span>очков опыта</span></div>' +
+    '<div class="stat"><b>' + ic("flag") + D.w + '</b><span>неделя из 12</span><div class="bar"><i style="width:' + Math.min(D.w / 12 * 100, 100) + '%"></i></div></div></div>';
+}
 function today() {
-  if (!D) return "<h1>Речь</h1><div class=card>Открой приложение кнопкой в чате бота, чтобы увидеть свой план.</div>";
-  return "<h1>Сегодня</h1><div class=stats><div class=card><b>🔥" + D.st + "</b><span class=hint>серия</span></div><div class=card><b>⭐" + D.xp + "</b><span class=hint>опыт</span></div><div class=card><b>" + D.w + "</b><span class=hint>неделя</span></div></div>" +
-    "<h2>План дня</h2>" + D.plan.map(p => "<div class='card row'><span>" + esc(p[0]) + "</span><span class=hint>" + p[1] + " мин</span></div>").join("") +
-    "<button class=wide onclick=\"act('go')\">" + (D.done ? "Пройти ещё раз" : "▶️ Начать сессию") + "</button><button class=wide onclick=\"act('quick')\">⚡ Быстрая тренировка</button><p class=hint>Данные на " + esc(D.at) + "</p>";
+  const now = new Date(), date = now.toLocaleDateString("ru-RU", {weekday: "long", day: "numeric", month: "long"});
+  const head = '<div class="mute">' + cap1(date) + "</div><h1>Сегодня</h1>";
+  if (!D) return head + empty("mic", "План дня пока не загружен", "Отправь боту /start и снова открой приложение. Сценарии и база знаний доступны и сейчас.",
+    '<button class="btn" data-tab="1">Выбрать сценарий</button><button class="btn alt" data-tab="3">Открыть базу знаний</button>');
+  const total = D.plan.reduce((s, p) => s + p[1], 0), main = D.plan[2][0];
+  const sc = CAT.s.find(s => s[1] === main), stale = D.at.slice(0, 5) !== now.toLocaleDateString("ru-RU", {day: "2-digit", month: "2-digit"});
+  let hero;
+  if (D.done) hero = '<div class="cap">Занятие выполнено</div><h3>На сегодня всё. Так держать!</h3><p class="mute">Серия сохранена. Завтра будет новое занятие.</p>' +
+    '<button class="btn" data-tab="2">' + ic("prog") + "Посмотреть прогресс</button>" + btn("go", "Пройти ещё раз", "", 1);
+  else if (!hasBase() && !D.h.length) hero = '<div class="cap">Первый шаг</div><h3>Начнём с диагностики</h3><p class="mute">Шесть коротких записей. По ним настроим метрики под твой голос.</p>' +
+    btn("diag", "Пройти диагностику", "mic") + btn("go", "Сразу к занятию", "", 1);
+  else hero = '<div class="cap">Занятие дня · ' + total + " мин</div><h3>" + esc(main) + '</h3><p class="mute">' +
+    (sc ? "Переговорный сценарий. Оппонент: " + esc(sc[3]) + "." : "Упражнение на выступление.") + " Отвечай голосовыми в чате.</p>" +
+    btn("go", "Начать занятие", "play") + btn("quick", "Короткая тренировка", "bolt", 1);
+  const steps = [["Голос и дикция", D.plan[0][0]], ["Теория", "Один приём перед практикой"], [sc ? "Переговоры" : "Практика", main],
+    ["Разбор", "Что получилось и что улучшить"], ["Рефлексия", "Что применишь в жизни"]];
+  const last = D.l && D.l[0];
+  return head + stats() + '<section class="hero">' + hero + "</section>" +
+    (stale ? '<p class="mute">План от ' + esc(D.at) + ". Отправь боту /start, чтобы обновить.</p>" : "") +
+    '<h2>План занятия</h2><ol class="card plan">' + steps.map((s, i) => '<li><span class="num">' + (D.done ? ic("check") : i + 1) + '</span><div class="grow"><b>' + s[0] + '</b><div class="mute">' + esc(s[1]) + '</div></div><span class="min">' + D.plan[i][1] + " мин</span></li>").join("") + "</ol>" +
+    (last && last[2] ? '<h2>Фокус с прошлого раза</h2><div class="card"><p>' + esc(last[2]) + '</p><div class="mute">' + esc(last[1]) + "</div></div>" : "");
 }
+const techList = arr => '<div class="card list">' + arr.map(t => '<button data-o="t:' + t[0] + '"><span class="grow"><b>' + esc(t[1]) + '</b><span class="mute">' + esc(t[4]) + "</span></span>" + ic("next") + "</button>").join("") + "</div>";
 function neg() {
-  const types = ["все", ...new Set(CAT.s.map(s => s[3]))];
-  return "<h1>Переговоры</h1>" + types.map(t => "<button class='chip" + (t == filt ? " on" : "") + "' onclick=\"filt='" + t + "';draw()\">" + t + "</button>").join("") +
-    CAT.s.filter(s => filt == "все" || s[3] == filt).map(s => "<details class=card><summary>" + esc(s[1]) + "</summary><p>" + esc(s[4]) + "</p><p class=hint>Роль: " + esc(s[2]) + " · оппонент: " + esc(s[3]) + "</p><p>🗨 «" + esc(s[5]) + "»</p><p class=hint>Техники: " + s[6].map(i => esc(T[i][1])).join(", ") + "</p><button onclick=\"act('sc:" + s[0] + "')\">Начать в чате</button></details>").join("") +
-    "<h2>Техники</h2>" + CAT.t.map(tech).join("");
+  const types = ["Все", ...new Set(CAT.s.map(s => cap1(s[3])))];
+  const seg = '<div class="seg">' + ["Сценарии · " + CAT.s.length, "Техники · " + CAT.t.length].map((t, i) => '<button data-k="neg" data-v="' + i + '" aria-pressed="' + (i === negTab) + '">' + t + "</button>").join("") + "</div>";
+  if (negTab) return "<h1>Переговоры</h1>" + seg + '<p class="mute">Выбери приём и отработай его в подходящем сценарии.</p>' + techList(CAT.t);
+  return "<h1>Переговоры</h1>" + seg + chips("filt", types, filt) + '<div style="margin-bottom:8px">' + btn("sc:rand", "Случайный сценарий", "dice", 1) + "</div>" +
+    CAT.s.filter(s => filt === "Все" || cap1(s[3]) === filt).map(s => '<button class="card item" data-o="s:' + s[0] + '"><div class="row"><span class="tag">' + esc(cap1(s[3])) + '</span><span class="mute">Роль: ' + esc(s[2]) + "</span></div><h3>" + esc(s[1]) + '</h3><div class="mute clamp">«' + esc(s[5]) + "»</div></button>").join("");
 }
-function chart(vals, base) {
-  const all = vals.concat(base ? [base] : []), lo = Math.min(...all), hi = Math.max(...all) || 1, sp = (hi - lo) || 1;
-  const y = v => 105 - (v - lo) / sp * 90, x = i => vals.length < 2 ? 150 : 10 + i * 280 / (vals.length - 1);
-  return "<svg viewBox='0 0 300 120'>" + (base ? "<line x1=0 x2=300 y1=" + y(base) + " y2=" + y(base) + " stroke='gray' stroke-dasharray='4'/>" : "") +
-    "<polyline fill=none stroke='var(--acc)' stroke-width=3 points='" + vals.map((v, i) => x(i) + "," + y(v)).join(" ") + "'/>" +
-    vals.map((v, i) => "<circle cx=" + x(i) + " cy=" + y(v) + " r=3.5 fill='var(--acc)'/>").join("") + "</svg>";
+// [индекс в h, название, единица, направление: -1 меньше лучше, 1 больше лучше, 0 ближе к 130]
+const MET = [[1, "Темп", "сл/мин", 0], [2, "Слова-паразиты", "в минуту", -1], [4, "Долгие паузы", "в минуту", -1], [3, "Диапазон интонации", "полутонов", 1], [5, "Дикция", "% чёткости", 1]];
+function chart(pts, base) {
+  const vals = pts.map(p => p[1]), all = base == null ? vals : vals.concat(base);
+  let lo = Math.min(...all), hi = Math.max(...all); const pad = (hi - lo || Math.abs(hi) || 1) * .15; lo -= pad; hi += pad;
+  const y = v => (84 - (v - lo) / (hi - lo) * 80).toFixed(1), x = i => (vals.length < 2 ? 160 : 4 + i * 312 / (vals.length - 1)).toFixed(1);
+  const line = vals.map((v, i) => x(i) + "," + y(v)).join(" "), n = vals.length - 1;
+  return '<svg class="chart" viewBox="0 0 320 88" aria-hidden="true">' +
+    (base == null ? "" : '<line x1="0" x2="320" y1="' + y(base) + '" y2="' + y(base) + '" class="b"/>') +
+    (n ? '<polygon points="' + x(0) + ",88 " + line + " " + x(n) + ',88" class="f"/><polyline class="l" points="' + line + '"/>' : "") +
+    '<circle cx="' + x(n) + '" cy="' + y(vals[n]) + '" r="4"/></svg>';
+}
+// как feedback.level, но для дикции порог 5 п.п.
+const trend = (v, b, dir, i) => { const diff = dir ? (v - b) * dir : Math.abs(b - 130) - Math.abs(v - 130), tol = i === 5 ? 5 : dir ? Math.max(Math.abs(b) * .15, .5) : 10; return diff > tol ? 1 : diff < -tol ? -1 : 0; };
+const series = i => D.h.filter(h => h[i] != null).map(h => [h[0], h[i]]);
+function metric([i, name, unit, dir]) {
+  const pts = series(i);
+  if (!pts.length) return '<div class="card"><h3>' + name + '</h3><div class="mute">Появится после упражнения на чтение или скороговорки.</div></div>';
+  const v = pts[pts.length - 1][1], b = hasBase() && D.b[i - 1] != null ? D.b[i - 1] : null;
+  const d = b == null ? "" : {"1": '<span class="delta good">Лучше</span>', "-1": '<span class="delta bad">Хуже</span>', "0": '<span class="delta mute">Как на старте</span>'}[trend(v, b, dir, i)];
+  return '<div class="card metric"><div class="row"><h3>' + name + "</h3>" + d + '</div><div class="row" style="margin-top:4px;align-items:baseline"><div><b class="v">' + num(v) + '</b> <span class="mute">' + unit + "</span></div>" +
+    (b == null ? "" : '<span class="mute">старт ' + num(b) + "</span>") + "</div>" + chart(pts, b) +
+    '<div class="row mute" style="font-size:12px"><span>' + day(pts[0][0]) + "</span><span>" + (pts.length > 1 ? day(pts[pts.length - 1][0]) : "одна запись") + "</span></div></div>";
 }
 function prog() {
-  if (!D || !D.h.length) return "<h1>Прогресс</h1><div class=card>Записей пока нет.</div>";
-  const names = ["", "Темп, сл/мин", "Паразиты/мин", "Диапазон, пт"], v = D.h.map(h => h[metric]), b = D.b[metric - 1];
-  return "<h1>Прогресс</h1>" + [1, 2, 3].map(i => "<button class='chip" + (i == metric ? " on" : "") + "' onclick='metric=" + i + ";draw()'>" + names[i] + "</button>").join("") +
-    "<div class=card>" + chart(v, b) + "<div class='row hint'><span>" + esc(D.h[0][0]) + "</span><span>сейчас " + v[v.length - 1] + (b ? " · старт " + b : "") + "</span><span>" + esc(D.h[D.h.length - 1][0]) + "</span></div></div>" +
-    "<h2>Последние разборы</h2>" + D.l.map(l => "<div class=card><div class=hint>" + esc(l[0]) + "</div><b>" + esc(l[1]) + "</b><div>" + esc(l[2]) + "</div></div>").join("") +
-    "<button class=wide onclick=\"act('weekly')\">Недельная проверка</button>";
+  if (!D || !D.h.length) return "<h1>Прогресс</h1>" + empty("prog", "Здесь будут твои графики", "Пройди диагностику: она станет точкой отсчёта для темпа, пауз, интонации и дикции.", btn("diag", "Пройти диагностику", "mic"));
+  const mets = MET.filter(m => D.h.some(h => h.length > m[0]));
+  const cmp = hasBase() ? mets.filter(m => series(m[0]).length && D.b[m[0] - 1] != null) : [];
+  const up = cmp.filter(m => trend(series(m[0]).at(-1)[1], D.b[m[0] - 1], m[3], m[0]) > 0).length;
+  return "<h1>Прогресс</h1>" +
+    (hasBase() ? '<p style="margin:-8px 0 8px">' + (up ? "Лучше старта: <b class=\"good\">" + up + " из " + cmp.length + "</b>" : "Сравнение с твоей диагностикой") + '</p><div class="legend mute"><i></i>Пунктир — твой результат на старте</div>' : '<div class="card"><p>Стартовой точки ещё нет. Пройди диагностику, чтобы видеть, как меняется речь.</p>' + btn("diag", "Пройти диагностику", "mic", 1) + "</div>") +
+    mets.map(metric).join("") +
+    (D.l && D.l.length ? "<h2>Последние разборы</h2>" + D.l.map(l => '<div class="card"><div class="mute">' + esc(day(l[0])) + "</div><h3>" + esc(l[1]) + '</h3><div style="margin-top:4px">' + esc(l[2]) + "</div></div>").join("") : "") +
+    '<h2>Проверка недели</h2><div class="card"><p class="mute">Повтори задания диагностики и сравни результат со стартом.</p>' + btn("weekly", "Пройти проверку", "", 1) + "</div>";
+}
+const CATS = {переговоры: "Переговоры", голос: "Голос", дикция: "Дикция", дыхание: "Дыхание", ораторское: "Выступления"};
+const KB = CAT.t.map(t => ["t:" + t[0], t[1], "переговоры", t[4], t.join(" ")]).concat(CAT.e.map(e => ["e:" + e[0], e[1], e[2], e[3], e.join(" ")]));
+const norm = s => s.toLowerCase().replace(/ё/g, "е");
+function kbList() {
+  const w = norm(q).trim().split(/\s+/).filter(Boolean);
+  const r = KB.filter(k => (cat === "Все" || CATS[k[2]] === cat) && w.every(x => norm(k[4]).includes(x)));
+  if (!r.length) return empty("search", "Ничего не нашлось", "Попробуй другое слово или сбрось фильтр.", '<button class="btn alt" data-k="reset">Сбросить поиск</button>');
+  return '<div class="mute" style="margin-bottom:8px">' + r.length + " " + plural(r.length, "материал", "материала", "материалов") + '</div><div class="card list">' +
+    r.map(k => '<button data-o="' + k[0] + '"><span class="grow"><b>' + esc(k[1]) + '</b><span class="mute">' + (cat === "Все" ? CATS[k[2]] + " · " : "") + esc(k[3]) + "</span></span>" + ic("next") + "</button>").join("") + "</div>";
 }
 function kb() {
-  return "<h1>База знаний</h1><h2>Переговоры</h2>" + CAT.t.map(tech).join("") + "<h2>Голос, дикция, выступления</h2>" +
-    CAT.e.map(e => "<details class=card><summary>" + esc(e[1]) + "</summary><p class=hint>" + esc(e[2]) + " · " + esc(e[3]) + " · " + esc(e[4]) + "</p><p>" + esc(e[5]) + "</p>" +
-      (e[0].startsWith("OR") ? "" : "<button onclick=\"act('ex:" + e[0] + "')\">Сделать в чате</button>") + "</details>").join("");
+  return '<h1>База знаний</h1><label class="search" style="display:block">' + ic("search") + '<input id="q" type="search" placeholder="Найти приём или упражнение" aria-label="Поиск по базе знаний" value="' + esc(q) + '"></label>' +
+    chips("cat", ["Все", ...Object.values(CATS)], cat) + '<div id="kl">' + kbList() + "</div>";
 }
-const TABS = [["Сегодня", today], ["Переговоры", neg], ["Прогресс", prog], ["База знаний", kb]];
-function draw() {
-  document.getElementById("m").innerHTML = TABS[tab][1]();
-  document.getElementById("n").innerHTML = TABS.map((t, i) => "<button class='" + (i == tab ? "on" : "") + "' onclick='tab=" + i + ";draw();scrollTo(0,0)'>" + t[0] + "</button>").join("");
+function detail(key) {
+  const [k, id] = key.split(":");
+  if (k === "s") {
+    const s = S[id];
+    return {h: '<span class="tag">' + esc(cap1(s[3])) + '</span><h1 style="margin-top:8px">' + esc(s[1]) + '</h1><div class="card"><div class="cap">Ситуация</div><p style="margin-top:8px">' + esc(s[4]) + '</p><div class="mute">Твоя роль: ' + esc(s[2]) + '</div></div>' +
+      '<div class="card"><div class="cap">Первая реплика оппонента</div><div class="quote">«' + esc(s[5]) + '»</div></div><h2>Что пригодится</h2>' + techList(s[6].map(i => T[i])),
+      a: "sc:" + id, t: "Начать переговоры"};
+  }
+  if (k === "t") {
+    const t = T[id];
+    return {h: '<span class="tag">Переговоры</span><h1 style="margin-top:8px">' + esc(t[1]) + '</h1><div class="card"><div class="cap">Суть</div><p style="margin:8px 0 0">' + esc(t[2]) + '</p></div>' +
+      '<div class="card"><div class="cap">Как это звучит</div><div class="quote">«' + esc(t[3]) + '»</div></div><p class="mute">Источник: ' + esc(t[4]) + "</p>",
+      a: techAct(id), t: "Отработать в сценарии"};
+  }
+  const e = E[id], oral = id.startsWith("OR");
+  return {h: '<span class="tag">' + CATS[e[2]] + '</span><h1 style="margin-top:8px">' + esc(e[1]) + '</h1><div class="card"><div class="cap">Как делать</div><p style="margin:8px 0 0">' + esc(e[5]) + '</p></div>' +
+    '<div class="card"><div class="cap">Метод</div><p style="margin:8px 0 4px">' + esc(e[3]) + '</p><div class="mute">' + esc(cap1(e[4])) + "</div></div>" +
+    (oral ? '<p class="mute">Это упражнение встречается в плане дня. Можешь сделать его сейчас и отправить боту голосовое: он разберёт запись.</p>' : ""),
+    a: oral ? "" : "ex:" + id, t: "Сделать в чате"};
+}
+const TABS = [["Сегодня", today, "today"], ["Переговоры", neg, "neg"], ["Прогресс", prog, "prog"], ["База знаний", kb, "kb"]];
+let mainAct = "";
+function draw(keep) {
+  const y = scrollY, m = $("m"), d = stack.length && detail(stack[stack.length - 1]);
+  m.innerHTML = d ? (inTg ? "" : '<button class="back" data-k="back">' + ic("prev") + "Назад</button>") + d.h + (d.a && !inTg ? '<div style="margin-top:16px">' + btn(d.a, d.t, "play") + "</div>" : "") : TABS[tab][1]();
+  if (!keep) { m.style.animation = "none"; m.offsetWidth; m.style.animation = ""; }
+  $("n").hidden = !!d;
+  $("n").innerHTML = TABS.map((t, i) => '<button data-tab="' + i + '"' + (i === tab ? ' aria-current="page"' : "") + ">" + ic(t[2]) + t[0] + "</button>").join("");
+  if (inTg) {
+    mainAct = d && d.a || "";
+    if (mainAct) { const cs = getComputedStyle(document.documentElement); tg.MainButton.setParams({text: d.t, color: cs.getPropertyValue("--acc").trim(), text_color: cs.getPropertyValue("--accf").trim(), is_visible: true}); }
+    else tg.MainButton.hide();
+    d || tab ? tg.BackButton.show() : tg.BackButton.hide();
+  }
+  scrollTo(0, keep ? y : 0);
+}
+function back() { stack.length ? stack.pop() : tab = 0; draw(); }
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const {a, o, k, v, tab: t} = b.dataset;
+  if (a) return act(a);
+  buzz();
+  if (o) { stack.push(o); return draw(); }
+  if (t) { tab = +t; stack = []; return draw(); }
+  if (k === "back") return back();
+  if (k === "neg") negTab = +v;
+  if (k === "filt") filt = v;
+  if (k === "cat") cat = v;
+  if (k === "reset") { q = ""; cat = "Все"; }
+  const x = document.querySelector(".chips")?.scrollLeft;
+  draw(1);
+  const c = document.querySelector(".chips"); if (c && x) c.scrollLeft = x;
+});
+document.addEventListener("input", e => { if (e.target.id === "q") { q = e.target.value; $("kl").innerHTML = kbList(); } });
+function theme() {
+  const dark = inTg ? tg.colorScheme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+}
+theme();
+if (inTg) {
+  tg.ready(); tg.expand();
+  tg.onEvent("themeChanged", () => { theme(); draw(1); });
+  tg.BackButton.onClick(back);
+  tg.MainButton.onClick(() => mainAct && act(mainAct));
+  if (tg.isVersionAtLeast("6.1")) { tg.setHeaderColor("bg_color"); tg.setBackgroundColor("bg_color"); }
+  if (tg.isVersionAtLeast("7.10")) tg.setBottomBarColor("bg_color");
 }
 async function load() {
-  const m = location.hash.match(/z=([^&]+)/);
+  const m = location.hash.match(/[#&]z=([^&]+)/);
   if (m) try {
     const bin = Uint8Array.from(atob(m[1].replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
-    D = JSON.parse(await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text());
-  } catch (e) { console.error(e); }
+    const d = JSON.parse(await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text());
+    if (d && Array.isArray(d.plan) && d.plan.length === 5) D = {h: [], b: [], l: [], ...d};
+  } catch (e) { D = null; }
   draw();
 }
 load();
